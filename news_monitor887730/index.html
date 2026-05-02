@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>뉴스 모니터링 리포트</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="brand-dot"></span>
+        <h1 class="brand-title">NEWS<span>MONITOR</span></h1>
+      </div>
+      <div class="header-meta">
+        <div class="live-badge">
+          <span class="pulse"></span> LIVE
+        </div>
+        <div class="current-time" id="currentTime">--:--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PERIOD BANNER -->
+  <section class="period-banner">
+    <div class="period-inner">
+      <div class="period-label">데이터 수집 기간</div>
+      <div class="period-range">
+        <span class="period-from" id="periodFrom">--</span>
+        <span class="period-arrow">&#8594;</span>
+        <span class="period-to" id="periodTo">--</span>
+      </div>
+      <div class="period-slot" id="slotLabel">-- 호</div>
+    </div>
+  </section>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main-layout">
+
+    <!-- LEFT: FILTERS + TAG PANEL -->
+    <aside class="sidebar">
+
+      <!-- MEDIA FILTER -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">언론사 필터</span>
+          <button class="btn-small" id="clearMediaBtn">초기화</button>
+        </div>
+        <input type="text" class="search-input" id="mediaSearch" placeholder="언론사 검색..." />
+        <div class="media-list" id="mediaList"></div>
+      </div>
+
+      <!-- TAG PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">태그 관리</span>
+          <button class="btn-small" id="clearTagBtn">전체 해제</button>
+        </div>
+        <div class="tag-input-row">
+          <input type="text" class="tag-input" id="tagInput" placeholder="태그 직접 입력..." />
+          <button class="btn-add" id="addTagBtn">추가</button>
+        </div>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER: ARTICLES -->
+    <section class="content-area">
+
+      <!-- STATS ROW -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">전체 기사</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statMedia">0</div>
+          <div class="stat-label">참여 언론사</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statTags">0</div>
+          <div class="stat-label">활성 태그</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statFiltered">0</div>
+          <div class="stat-label">필터 결과</div>
+        </div>
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div class="search-bar-row">
+        <input type="text" class="search-bar" id="articleSearch" placeholder="기사 제목 또는 내용 검색..." />
+        <button class="btn-refresh" id="refreshBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          새로고침
+        </button>
+      </div>
+
+      <!-- ARTICLE LIST -->
+      <div class="article-list" id="articleList">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <p>수집된 기사가 없습니다.</p>
+          <span>새로고침을 눌러 데이터를 불러오세요.</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: CHART + TOP MEDIA -->
+    <aside class="right-panel">
+
+      <!-- TOP MEDIA CHART -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">언론사별 기사 수</span>
+          <span class="panel-sub">TOP 10</span>
+        </div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+
+      <!-- REPORT DOWNLOAD -->
+      <div class="panel report-panel">
+        <div class="panel-header">
+          <span class="panel-title">리포트 내보내기</span>
+        </div>
+        <div class="report-buttons">
+          <button class="btn-report" id="exportCSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV 다운로드
+          </button>
+          <button class="btn-report" id="exportJSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            JSON 다운로드
+          </button>
+        </div>
+      </div>
+
+      <!-- ARCHIVE -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">발행 아카이브</span>
+        </div>
+        <div class="archive-list" id="archiveList"></div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
